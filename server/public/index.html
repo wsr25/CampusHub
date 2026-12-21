@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>校园通 · 校园集市（网页版）</title>
+<style>
+  :root {
+    --bg: #f3f5f9; --card: #ffffff; --text: #131a26; --sub: #5c6a80; --faint: #93a0b4;
+    --line: #e4e9f2; --primary: #3b6ef6; --primary-soft: #e6edff; --end: #6c8cff;
+    --danger: #de4b4b; --success: #2fa36b; --warn: #e08a2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background-image: radial-gradient(520px 520px at -10% -15%, rgba(59,110,246,.16), transparent 70%),
+      radial-gradient(460px 460px at 110% 5%, rgba(124,92,255,.14), transparent 70%);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 18px 14px 60px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .logo { width: 46px; height: 46px; border-radius: 15px; background: linear-gradient(135deg, var(--primary), var(--end));
+    display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 10px 24px rgba(59,110,246,.28); }
+  h1 { font-size: 20px; margin: 0; }
+  .sub { font-size: 12px; color: var(--sub); margin-top: 3px; }
+  .pill { margin-left: auto; font-size: 12px; padding: 6px 11px; border-radius: 999px; background: var(--card);
+    border: 1px solid var(--line); color: var(--sub); white-space: nowrap; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--success); margin-right: 5px; }
+  .dot.off { background: var(--faint); }
+  .panel { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: 0 6px 18px rgba(27,58,92,.06);
+    border: 1px solid rgba(27,58,92,.05); margin-bottom: 14px; }
+  .tabs { display: flex; gap: 4px; background: #eef1f7; padding: 4px; border-radius: 13px; margin-bottom: 12px; }
+  .tabs button { flex: 1; border: 0; background: transparent; padding: 8px 0; border-radius: 9px; font-size: 13px;
+    color: var(--sub); cursor: pointer; }
+  .tabs button.on { background: var(--primary); color: #fff; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border-radius: 14px; padding: 13px; border: 1px solid rgba(27,58,92,.05);
+    box-shadow: 0 6px 16px rgba(27,58,92,.05); display: flex; flex-direction: column; gap: 6px; }
+  .card .top { display: flex; align-items: center; gap: 8px; }
+  .avatar { width: 28px; height: 28px; border-radius: 9px; background: var(--primary-soft); color: var(--primary);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: none; }
+  .author { font-size: 12px; color: var(--sub); }
+  .time { font-size: 11px; color: var(--faint); margin-left: auto; white-space: nowrap; }
+  .title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .price { font-size: 17px; font-weight: 700; color: var(--danger); }
+  .desc { font-size: 12px; color: var(--sub); line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .tag { font-size: 11px; padding: 3px 8px; border-radius: 7px; background: #eef1f7; color: var(--sub); }
+  .tag.blue { background: var(--primary-soft); color: var(--primary); }
+  .tag.red { background: rgba(222,75,75,.12); color: var(--danger); }
+  .tag.green { background: rgba(47,163,107,.12); color: var(--success); }
+  .foot { font-size: 11px; color: var(--faint); display: flex; gap: 12px; margin-top: 2px; }
+  .empty { text-align: center; color: var(--faint); padding: 30px 0; font-size: 13px; }
+  form .row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  input, select, textarea { font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 9px;
+    padding: 9px 11px; background: #f7f8fc; color: var(--text); outline: none; width: 100%; }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
+  textarea { resize: vertical; min-height: 58px; }
+  .col { flex: 1; min-width: 120px; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font-size: 13px; cursor: pointer; background: var(--primary-soft); color: var(--primary); }
+  .btn.primary { background: var(--primary); color: #fff; font-weight: 600; }
+  .btn.ghost { background: #eef1f7; color: var(--sub); }
+  .btn:active { transform: translateY(1px); }
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: rgba(19,26,38,.9); color: #fff;
+    font-size: 13px; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 9; }
+  .toast.show { opacity: 1; }
+  .banner { background: var(--primary-soft); color: var(--primary); border-radius: 10px; padding: 8px 12px; font-size: 12px; margin-bottom: 10px; display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🏫</div>
+    <div>
+      <h1>校园集市 · 网页版</h1>
+      <div class="sub">在这里发一条，手机 App 的校园集市会实时出现</div>
+    </div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="onlineText">连接中…</span></div>
+  </header>
+
+  <div class="panel">
+    <div class="row" style="align-items:center; margin-bottom:10px">
+      <div style="font-size:14px; font-weight:600">发布一条内容</div>
+      <button type="button" class="btn ghost" id="randName" style="margin-left:auto; padding:6px 10px">换个同学身份</button>
+    </div>
+    <form id="form">
+      <div class="row">
+        <div class="col"><input id="author" placeholder="你的昵称" maxlength="20" value="热心同学" /></div>
+        <div class="col"><select id="kind">
+          <option value="0">二手闲置</option>
+          <option value="1">丢失物品</option>
+          <option value="2">招领启事</option>
+        </select></div>
+        <div class="col"><select id="category">
+          <option>图书</option><option>电器</option><option>数码</option><option>交通</option>
+          <option>日用品</option><option>证件</option><option>其他</option>
+        </select></div>
+      </div>
+      <div class="row">
+        <div class="col"><input id="title" placeholder="标题，如：出一张二手人体工学椅" maxlength="50" /></div>
+        <div class="col" style="max-width:130px"><input id="price" type="number" min="0" step="0.01" placeholder="价格（元）" /></div>
+      </div>
+      <div class="row"><textarea id="desc" placeholder="描述一下成色、地点或者物品特征…" maxlength="300"></textarea></div>
+      <div class="row">
+        <div class="col"><input id="contact" placeholder="联系方式：微信 / QQ / 电话" maxlength="60" /></div>
+        <button type="submit" class="btn primary" style="flex:none">立即发布</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-k="all" class="on">全部</button>
+    <button data-k="0">二手闲置</button>
+    <button data-k="1">失物招领</button>
+  </div>
+  <div class="banner" id="banner"></div>
+  <div class="grid" id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var deviceId = localStorage.getItem('ch_web_device');
+  if (!deviceId) {
+    deviceId = 'web-' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem('ch_web_device', deviceId);
+  }
+  var state = { items: [], online: 0, filter: 'all', lastIds: {}, first: true };
+  var names = ['22级 陈同学', '23级 林同学', '计算机学院 小周', '数学学院 小李', '隔壁宿舍老王', '研究生 阿杰', '匿名同学', '法学院 小吴'];
+  var elList = document.getElementById('list');
+  var elOnline = document.getElementById('onlineText');
+  var elDot = document.getElementById('dot');
+  var elBanner = document.getElementById('banner');
+  var toastTimer = null;
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function ago(ts) {
+    var d = Date.now() - ts;
+    if (d < 60000) return '刚刚';
+    if (d < 3600000) return Math.floor(d / 60000) + ' 分钟前';
+    if (d < 86400000) return Math.floor(d / 3600000) + ' 小时前';
+    if (d < 172800000) return '昨天';
+    var dt = new Date(ts);
+    return (dt.getMonth() + 1) + '月' + dt.getDate() + '日';
+  }
+
+  function kindTag(k) {
+    if (k === 1) return '<span class="tag red">失物</span>';
+    if (k === 2) return '<span class="tag green">招领</span>';
+    return '';
+  }
+
+  function render() {
+    var list = state.items.filter(function (it) {
+      if (state.filter === '0') return it.kind === 0;
+      if (state.filter === '1') return it.kind === 1 || it.kind === 2;
+      return true;
+    });
+    if (!list.length) {
+      elList.innerHTML = '<div class="empty" style="grid-column:1/-1">还没有内容，发布第一条吧</div>';
+      return;
+    }
+    elList.innerHTML = list.map(function (it) {
+      var head = it.kind === 0 ? '<span class="price">¥' + esc(it.price) + '</span>'
+        : (it.kind === 1 ? '<span class="price" style="color:var(--warn)">急寻</span>' : '<span class="price" style="color:var(--success)">认领</span>');
+      var image = it.image ? '<img src="' + esc(it.image) + '" style="width:100%;border-radius:10px;aspect-ratio:1.4;object-fit:cover" />' : '';
+      return '<div class="card">' +
+        '<div class="top"><div class="avatar">' + esc((it.author || '同').slice(0, 1)) + '</div>' +
+        '<div class="author">' + esc(it.author) + '</div><div class="time">' + ago(it.createdAt) + '</div></div>' +
+        image +
+        '<div class="title">' + esc(it.title) + '</div>' +
+        '<div class="meta">' + head + kindTag(it.kind) + '<span class="tag">' + esc(it.category) + '</span>' +
+        (it.status === 1 ? '<span class="tag">已完成</span>' : '') + '</div>' +
+        (it.desc ? '<div class="desc">' + esc(it.desc) + '</div>' : '') +
+        '<div class="foot"><span>❤ ' + it.likes + '</span><span>💬 ' + it.comments.length + '</span>' +
+        (it.contact ? '<span style="margin-left:auto">' + esc(it.contact) + '</span>' : '') + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  async function poll() {
+    try {
+      var res = await fetch('/api/items?deviceId=' + encodeURIComponent(deviceId));
+      var data = await res.json();
+      var fresh = 0;
+      var newest = null;
+      data.items.forEach(function (it) {
+        if (!state.lastIds[it.id]) {
+          if (!state.first) {
+            fresh++;
+            if (!newest || it.createdAt > newest.createdAt) newest = it;
+          }
+          state.lastIds[it.id] = 1;
+        }
+      });
+      state.items = data.items;
+      state.online = data.online;
+      state.first = false;
+      elOnline.textContent = '实时在线 ' + data.online + ' 人';
+      elDot.classList.remove('off');
+      if (fresh > 0 && newest) {
+        elBanner.style.display = 'block';
+        elBanner.textContent = '🔔 ' + newest.author + ' 刚刚发布了「' + newest.title + '」，共 ' + fresh + ' 条新内容';
+        toast('收到 ' + fresh + ' 条新内容');
+      }
+      render();
+    } catch (e) {
+      elOnline.textContent = '连接已断开';
+      elDot.classList.add('off');
+    }
+  }
+
+  document.getElementById('randName').onclick = function () {
+    var n = names[Math.floor(Math.random() * names.length)];
+    document.getElementById('author').value = n;
+    toast('已切换为：' + n);
+  };
+
+  document.getElementById('kind').onchange = function () {
+    var price = document.getElementById('price');
+    price.disabled = this.value !== '0';
+    if (this.value !== '0') price.value = '';
+  };
+
+  document.getElementById('form').onsubmit = async function (ev) {
+    ev.preventDefault();
+    var title = document.getElementById('title').value.trim();
+    if (!title) { toast('请填写标题'); return; }
+    var body = {
+      kind: Number(document.getElementById('kind').value),
+      title: title,
+      desc: document.getElementById('desc').value.trim(),
+      price: Number(document.getElementById('price').value) || 0,
+      contact: document.getElementById('contact').value.trim(),
+      category: document.getElementById('category').value,
+      author: document.getElementById('author').value.trim() || '网页访客',
+      authorId: deviceId
+    };
+    try {
+      var res = await fetch('/api/items', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      if (!res.ok) { toast('发布失败：' + res.status); return; }
+      document.getElementById('title').value = '';
+      document.getElementById('desc').value = '';
+      document.getElementById('price').value = '';
+      toast('发布成功，App 端马上会收到');
+      state.first = true;
+      poll();
+    } catch (e) {
+      toast('发布失败，服务未连接');
+    }
+  };
+
+  document.getElementById('tabs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (!b) return;
+    state.filter = b.getAttribute('data-k');
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    render();
+  });
+
+  poll();
+  setInterval(poll, 2500);
+})();
+</script>
+</body>
+</html>
