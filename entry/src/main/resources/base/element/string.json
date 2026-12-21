@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "校园通：课表、作业、校园集市与成绩记账"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "校园综合服务"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "校园通"
+    }
+  ]
+}
