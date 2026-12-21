@@ -1,0 +1,23 @@
+# 依赖与构建产物
+/node_modules
+/oh_modules
+/entry/oh_modules
+/local.properties
+/.idea
+/.hvigor
+**/build
+**/.preview
+/.cxx
+/.clangd
+/.clang-format
+/.clang-tidy
+**/.test
+/.appanalyzer
+/.build.log
+
+# 本地模拟器镜像 / 临时目录
+/xuniqi
+
+# 服务端依赖与本地数据
+/server/node_modules
+/server/data
